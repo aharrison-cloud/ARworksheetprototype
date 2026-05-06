@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Hiro Marker - MIE AR Station</title>
+    <style>
+        body {
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: #ffffff;
+            font-family: sans-serif;
+        }
+        /* The container ensures the white border is large enough for tracking */
+        .marker-container {
+            width: 400px;
+            height: 400px;
+            background-color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border: 1px solid #eee;
+        }
+        /* The standard Hiro Marker drawn with CSS */
+        .black-border {
+            width: 300px;
+            height: 300px;
+            background-color: black;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .white-inner {
+            width: 150px;
+            height: 150px;
+            background-color: white;
+            position: relative;
+        }
+        /* The 'Hiro' symbol shape */
+        .hiro-symbol {
+            position: absolute;
+            width: 100px;
+            height: 100px;
+            background-color: black;
+            top: 25px;
+            left: 25px;
+            /* Mathematical polygon for the Hiro 'H' shape */
+            clip-path: polygon(0% 0%, 100% 0%, 100% 100%, 75% 100%, 75% 50%, 25% 50%, 25% 100%, 0% 100%);
+        }
+        .instructions {
+            margin-top: 30px;
+            text-align: center;
+            color: #333;
+        }
+        .print-button {
+            margin-top: 20px;
+            padding: 10px 20px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        @media print {
+            .print-button, .instructions { display: none; }
+            body { background: white; }
+            .marker-container { border: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="marker-container">
+        <div class="black-border">
+            <div class="white-inner">
+                <div class="hiro-symbol"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="instructions">
+        <h2>Hiro Tracking Marker</h2>
+        <p>1. Open the <strong>app.html</strong> on your phone.</p>
+        <p>2. Point your phone camera at this square.</p>
+        <p>3. The 3D Circuit will appear on top of the marker.</p>
+        <button class="print-button" onclick="window.print()">Print for Lab Table</button>
+    </div>
+
+</body>
+</html>
