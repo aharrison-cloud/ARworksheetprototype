@@ -50,32 +50,32 @@
     <a-entity light="type: ambient; intensity: 0.75"></a-entity>
     <a-entity light="type: directional; intensity: 0.6" position="0 0 1"></a-entity>
 
-    <!-- circuit group, laid over the printed AR TARGET panel and raised off the page -->
-    <a-entity id="circuit" position="0 0.33 0.06">
-      <!-- loop wires (blue) -->
-      <a-box class="wire" position="0 0.11 0"  width="0.70" height="0.016" depth="0.016" color="#2a7de1"></a-box>
-      <a-box class="wire" position="0 -0.11 0" width="0.70" height="0.016" depth="0.016" color="#2a7de1"></a-box>
-      <a-box class="wire" position="-0.35 0 0" width="0.016" height="0.236" depth="0.016" color="#2a7de1"></a-box>
-      <a-box class="wire" position="0.35 0 0"  width="0.016" height="0.236" depth="0.016" color="#2a7de1"></a-box>
+    <!-- circuit group, registered onto the printed schematic (loop centre, width, height measured from the sheet) and raised off the page -->
+    <a-entity id="circuit" position="0.006 0.375 0.06">
+      <!-- loop wires (teal) -->
+      <a-box class="wire" position="0 0.1065 0"   width="0.6387" height="0.016"  depth="0.016" color="#14b8a6"></a-box>
+      <a-box class="wire" position="0 -0.1065 0"  width="0.6387" height="0.016"  depth="0.016" color="#14b8a6"></a-box>
+      <a-box class="wire" position="-0.3194 0 0"  width="0.016"  height="0.2129" depth="0.016" color="#14b8a6"></a-box>
+      <a-box class="wire" position="0.3194 0 0"   width="0.016"  height="0.2129" depth="0.016" color="#14b8a6"></a-box>
 
-      <!-- cell (left) -->
-      <a-cylinder position="-0.35 0 0" radius="0.032" height="0.14" rotation="0 0 90" color="#c42f2f" metalness="0.1"></a-cylinder>
-      <a-cylinder position="-0.42 0 0" radius="0.018" height="0.03" rotation="0 0 90" color="#e0b23a"></a-cylinder>
+      <!-- cell (on the left wire) -->
+      <a-cylinder position="-0.3194 0 0.005" radius="0.03" height="0.13" color="#c42f2f" metalness="0.1"></a-cylinder>
+      <a-cylinder position="-0.3194 0.08 0.005" radius="0.014" height="0.02" color="#e0b23a"></a-cylinder>
 
-      <!-- switch (top centre) -->
-      <a-sphere class="node" position="-0.06 0.11 0" radius="0.012" color="#0F1F35"></a-sphere>
-      <a-sphere class="node" position="0.06 0.11 0" radius="0.012" color="#0F1F35"></a-sphere>
-      <a-box id="arm" position="-0.005 0.135 0" width="0.11" height="0.012" depth="0.012" color="#e5e7eb" rotation="0 0 18"></a-box>
+      <!-- switch (top, left of centre to match the print) -->
+      <a-sphere class="node" position="-0.078 0.1065 0" radius="0.012" color="#0F766E"></a-sphere>
+      <a-sphere class="node" position="-0.018 0.1065 0" radius="0.012" color="#0F766E"></a-sphere>
+      <a-box id="arm" position="-0.062 0.118 0" width="0.075" height="0.012" depth="0.012" color="#e5e7eb" rotation="0 0 20"></a-box>
 
-      <!-- lamp A (right) -->
-      <a-sphere id="lampA" position="0.35 0.02 0" radius="0.05" color="#6b7280" opacity="0.9"
+      <!-- lamp A (right wire, mid height) -->
+      <a-sphere id="lampA" position="0.3194 0.02 0" radius="0.05" color="#6b7280" opacity="0.92"
                 material="emissive: #000000; emissiveIntensity: 0"></a-sphere>
-      <a-light id="lightA" type="point" intensity="0" distance="0.6" color="#ffe27a" position="0.35 0.02 0.03"></a-light>
+      <a-light id="lightA" type="point" intensity="0" distance="0.6" color="#ffe27a" position="0.3194 0.02 0.04"></a-light>
 
-      <!-- lamp B (bottom centre) -->
-      <a-sphere id="lampB" position="0 -0.11 0" radius="0.05" color="#6b7280" opacity="0.9"
+      <!-- lamp B (bottom wire, centre) -->
+      <a-sphere id="lampB" position="0 -0.1065 0" radius="0.05" color="#6b7280" opacity="0.92"
                 material="emissive: #000000; emissiveIntensity: 0"></a-sphere>
-      <a-light id="lightB" type="point" intensity="0" distance="0.6" color="#ffe27a" position="0 -0.11 0.03"></a-light>
+      <a-light id="lightB" type="point" intensity="0" distance="0.6" color="#ffe27a" position="0 -0.1065 0.04"></a-light>
     </a-entity>
   </a-entity>
 </a-scene>
@@ -114,8 +114,8 @@
     });
     lightA.setAttribute('intensity', lit ? 1.1 : 0);
     lightB.setAttribute('intensity', lit ? 1.1 : 0);
-    arm.setAttribute('rotation', `0 0 ${closed ? 0 : 18}`);
-    arm.setAttribute('position', `${closed ? 0 : -0.005} 0.12 0`);
+    arm.setAttribute('rotation', `0 0 ${closed ? 0 : 20}`);
+    arm.setAttribute('position', `${closed ? -0.048 : -0.062} 0.118 0`);
   }
 
   sw.addEventListener('click', () => {

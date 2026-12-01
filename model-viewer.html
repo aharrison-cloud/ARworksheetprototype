@@ -13,12 +13,14 @@
   model-viewer{width:100vw;height:100vh;background:radial-gradient(circle at 50% 35%,#1b2a4a,#0b1020)}
   .status{position:fixed;top:16px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.72);
     padding:8px 18px;border-radius:20px;font-size:13px;border:1px solid rgba(255,255,255,.2);z-index:10}
-  .panel{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);width:min(86vw,460px);z-index:10;text-align:center}
-  .btn{background:var(--red);color:#fff;border:none;padding:16px 26px;border-radius:40px;font-size:16px;
+  /* AR button sits on its own, well clear of the status text and the panel, so it is easy to tap */
+  .ar{position:fixed;left:50%;bottom:168px;transform:translateX(-50%);white-space:nowrap;z-index:20;
+    background:#fff;color:var(--ink);border:none;padding:15px 28px;border-radius:32px;font-size:15px;
+    font-weight:700;cursor:pointer;box-shadow:0 8px 20px rgba(0,0,0,.45)}
+  .panel{position:fixed;bottom:26px;left:50%;transform:translateX(-50%);width:min(86vw,460px);z-index:10;text-align:center}
+  .btn{background:var(--red);color:#fff;border:none;padding:15px 26px;border-radius:40px;font-size:16px;
     font-weight:700;width:100%;box-shadow:0 8px 20px rgba(0,0,0,.4);cursor:pointer}
-  .ar{display:block;margin:0 auto 10px;background:#fff;color:var(--ink);border:none;padding:12px 22px;
-    border-radius:30px;font-size:14px;font-weight:700;cursor:pointer}
-  .hint{font-size:11px;opacity:.6;margin-top:8px;line-height:1.5}
+  .hint{font-size:11px;opacity:.65;margin-top:10px;line-height:1.5}
 </style>
 </head>
 <body>
