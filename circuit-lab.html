@@ -28,7 +28,7 @@
   .tool.warn{background:#fee2e2;color:#991b1b}
   /* placed components */
   .cmp{position:absolute;z-index:20;width:84px;height:64px;display:flex;align-items:center;justify-content:center;
-    filter:drop-shadow(0 3px 6px rgba(0,0,0,.5));cursor:grab}
+    filter:drop-shadow(0 3px 6px rgba(0,0,0,.5));cursor:grab;touch-action:none}
   .cmp svg{width:100%;height:100%;overflow:visible}
   .cmp.sel{outline:2px dashed rgba(255,255,255,.8);outline-offset:3px;border-radius:10px}
   .lead{stroke:#e5e7eb;stroke-width:4;fill:none;stroke-linecap:round}
@@ -105,9 +105,6 @@ function makeInteractive(el,c){
     el.releasePointerCapture(pid); pid=undefined;
     if(!moved && c.type==='switch'){ c.on=!c.on; renderSwitch(c); evaluate(); }
   });
-  // double-tap to delete
-  let last=0;
-  el.addEventListener('pointerup',()=>{ const t=Date.now(); if(t-last<320){ remove(c); } last=t; });
 }
 
 function remove(c){ c.el.remove(); comps.splice(comps.indexOf(c),1); evaluate(); }
