@@ -9,11 +9,12 @@
 <style>
   :root{--ink:#0F1F35;--teal:#0F766E;--amber:#B45309;--red:#ff3b30;--green:#22c55e;--qa:#10B981;--qb:#3B82F6;--qc:#7C3AED}
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
-  html,body{height:100%;overflow:hidden;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;background:#000;color:#fff}
-  /* fill the screen with the transparent AR scene; MindAR's camera video sits behind it */
-  a-scene{position:fixed;top:0;left:0;width:100vw;height:100vh}
+  html{height:100%;background:#000}
+  body{height:100%;overflow:hidden;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;background:transparent;color:#fff}
+  /* camera video (z1) behind the transparent AR canvas (z2); UI sits above both. !important beats MindAR's inline z-index:-2 */
+  a-scene{position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:2}
   a-scene .a-canvas{background:transparent!important}
-  a-scene video, body>video{position:fixed!important;top:0;left:0;width:100vw!important;height:100vh!important;object-fit:cover;z-index:-1}
+  a-scene video, body>video{position:fixed!important;top:0;left:0;width:100vw!important;height:100vh!important;object-fit:cover;z-index:1!important}
 
   /* status pill */
   #status{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:30;background:rgba(0,0,0,.72);
@@ -258,6 +259,9 @@
       if (!scene.hasLoaded) await new Promise(r => scene.addEventListener('loaded', r, { once:true }));
       const sys = scene.systems['mindar-image-system']; if (!sys) throw new Error('ar-not-loaded');
       await sys.start();
+      // make sure MindAR's camera video is actually playing and visible
+      const vid = document.querySelector('a-scene video') || document.querySelector('body > video');
+      if (vid){ vid.muted = true; vid.setAttribute('playsinline',''); try { await vid.play(); } catch(_){} }
       document.getElementById('start').style.display = 'none';
       render();
       const el = scene.canvas || document;
