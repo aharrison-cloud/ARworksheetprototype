@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>MIE AR Circuit Lab — build a circuit on your desk</title>
+<style>
+  :root{--ink:#0F1F35;--accent:#2a7de1;--red:#ff3b30;--green:#22c55e}
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;overflow:hidden;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;background:#000;color:#fff}
+  #cam{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;background:#111}
+  #stage{position:fixed;inset:0;touch-action:none}
+  /* start overlay */
+  #start{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:14px;background:radial-gradient(circle at 50% 35%,#1b2a4a,#0b1020);text-align:center;padding:24px}
+  #start h1{font-size:20px;font-weight:800}#start p{font-size:13px;opacity:.75;max-width:320px;line-height:1.5}
+  .hex{width:46px;height:46px;background:#fff;color:var(--ink);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;clip-path:polygon(25% 5%,75% 5%,100% 50%,75% 95%,25% 95%,0 50%)}
+  .cta{background:var(--accent);color:#fff;border:none;padding:15px 30px;border-radius:40px;font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 8px 20px rgba(0,0,0,.4)}
+  /* top status */
+  #status{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:30;background:rgba(0,0,0,.72);
+    padding:7px 16px;border-radius:20px;font-size:13px;border:1px solid rgba(255,255,255,.2);white-space:nowrap}
+  /* toolbar */
+  #bar{position:fixed;bottom:0;left:0;right:0;z-index:30;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;
+    padding:12px 10px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(0,0,0,.55) 30%)}
+  .tool{background:rgba(255,255,255,.95);color:var(--ink);border:none;border-radius:14px;padding:9px 12px;font-size:12px;
+    font-weight:700;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:58px}
+  .tool svg{width:26px;height:20px}
+  .tool.warn{background:#fee2e2;color:#991b1b}
+  /* placed components */
+  .cmp{position:absolute;z-index:20;width:84px;height:64px;display:flex;align-items:center;justify-content:center;
+    filter:drop-shadow(0 3px 6px rgba(0,0,0,.5));cursor:grab}
+  .cmp svg{width:100%;height:100%;overflow:visible}
+  .cmp.sel{outline:2px dashed rgba(255,255,255,.8);outline-offset:3px;border-radius:10px}
+  .lead{stroke:#e5e7eb;stroke-width:4;fill:none;stroke-linecap:round}
+  .hint{position:fixed;bottom:84px;left:50%;transform:translateX(-50%);z-index:25;font-size:11px;opacity:.8;
+    background:rgba(0,0,0,.5);padding:4px 12px;border-radius:12px}
+</style>
+</head>
+<body>
+<video id="cam" playsinline autoplay muted></video>
+<div id="stage"></div>
+<div id="status">Add parts, then switch on</div>
+<div class="hint" id="hint">Drag parts to build. Tap the switch to open or close it.</div>
+
+<div id="bar">
+  <button class="tool" data-add="cell"><svg viewBox="0 0 60 40"><line class="lead" x1="2" y1="20" x2="22" y2="20"/><line x1="22" y1="6" x2="22" y2="34" stroke="#e5e7eb" stroke-width="5"/><line x1="33" y1="12" x2="33" y2="28" stroke="#e5e7eb" stroke-width="3"/><line class="lead" x1="33" y1="20" x2="58" y2="20"/></svg>Cell</button>
+  <button class="tool" data-add="bulb"><svg viewBox="0 0 60 40"><line class="lead" x1="2" y1="20" x2="18" y2="20"/><circle cx="30" cy="20" r="12" fill="none" stroke="#e5e7eb" stroke-width="3"/><line x1="22" y1="12" x2="38" y2="28" stroke="#e5e7eb" stroke-width="3"/><line x1="38" y1="12" x2="22" y2="28" stroke="#e5e7eb" stroke-width="3"/><line class="lead" x1="42" y1="20" x2="58" y2="20"/></svg>Bulb</button>
+  <button class="tool" data-add="switch"><svg viewBox="0 0 60 40"><line class="lead" x1="2" y1="26" x2="18" y2="26"/><circle cx="18" cy="26" r="3" fill="#e5e7eb"/><line x1="18" y1="26" x2="40" y2="12" stroke="#e5e7eb" stroke-width="3"/><circle cx="42" cy="26" r="3" fill="#e5e7eb"/><line class="lead" x1="42" y1="26" x2="58" y2="26"/></svg>Switch</button>
+  <button class="tool" data-add="wire"><svg viewBox="0 0 60 40"><line class="lead" x1="2" y1="20" x2="58" y2="20"/></svg>Wire</button>
+  <button class="tool warn" id="clear"><svg viewBox="0 0 60 40"><path d="M16 12h28l-3 24H19z" fill="none" stroke="#991b1b" stroke-width="3"/><line x1="24" y1="8" x2="36" y2="8" stroke="#991b1b" stroke-width="3"/></svg>Clear</button>
+</div>
+
+<div id="start">
+  <div class="hex">MIE</div>
+  <h1>AR Circuit Lab</h1>
+  <p>Point your camera at your desk, then build a circuit on it. Add a cell, a bulb and a switch, drag them into place and switch it on.</p>
+  <button class="cta" id="go">Start camera</button>
+  <p id="camnote" style="font-size:11px;opacity:.6"></p>
+</div>
+
+<script>
+const stage=document.getElementById('stage'), statusEl=document.getElementById('status');
+let uid=0;
+const comps=[]; // {el,type,on}
+
+const SVG={
+  cell:'<line class="lead" x1="2" y1="32" x2="26" y2="32"/><line x1="26" y1="10" x2="26" y2="54" stroke="#fff" stroke-width="6"/><line x1="40" y1="20" x2="40" y2="44" stroke="#fff" stroke-width="4"/><line class="lead" x1="40" y1="32" x2="82" y2="32"/>',
+  bulb:'<line class="lead" x1="2" y1="32" x2="22" y2="32"/><circle class="glass" cx="42" cy="32" r="18" fill="rgba(255,255,255,.08)" stroke="#fff" stroke-width="3"/><line x1="30" y1="20" x2="54" y2="44" stroke="#fff" stroke-width="3"/><line x1="54" y1="20" x2="30" y2="44" stroke="#fff" stroke-width="3"/><line class="lead" x1="62" y1="32" x2="82" y2="32"/>',
+  switch:'<line class="lead" x1="2" y1="42" x2="24" y2="42"/><circle cx="24" cy="42" r="4" fill="#fff"/><line class="arm" x1="24" y1="42" x2="58" y2="22" stroke="#fff" stroke-width="4"/><circle cx="60" cy="42" r="4" fill="#fff"/><line class="lead" x1="60" y1="42" x2="82" y2="42"/>',
+  wire:'<line class="lead" x1="2" y1="32" x2="82" y2="32"/>'
+};
+
+function add(type, x, y){
+  const el=document.createElement('div'); el.className='cmp'; el.dataset.type=type; el.dataset.id=++uid;
+  el.innerHTML='<svg viewBox="0 0 84 64">'+SVG[type]+'</svg>';
+  el.style.left=(x-42)+'px'; el.style.top=(y-32)+'px';
+  stage.appendChild(el);
+  const c={el,type,on:(type==='switch'?false:true)};
+  comps.push(c);
+  makeInteractive(el,c);
+  if(type==='switch') renderSwitch(c);
+  evaluate();
+  return c;
+}
+
+function renderSwitch(c){
+  const arm=c.el.querySelector('.arm');
+  if(arm) arm.setAttribute('x2', c.on?'60':'58'), arm.setAttribute('y2', c.on?'42':'22');
+}
+
+function makeInteractive(el,c){
+  let sx,sy,ox,oy,moved,pid;
+  el.addEventListener('pointerdown',e=>{
+    e.preventDefault(); pid=e.pointerId; el.setPointerCapture(pid);
+    sx=e.clientX; sy=e.clientY; ox=parseFloat(el.style.left); oy=parseFloat(el.style.top); moved=false;
+    document.querySelectorAll('.cmp.sel').forEach(n=>n.classList.remove('sel')); el.classList.add('sel');
+  });
+  el.addEventListener('pointermove',e=>{
+    if(pid===undefined) return;
+    const dx=e.clientX-sx, dy=e.clientY-sy;
+    if(Math.abs(dx)+Math.abs(dy)>6) moved=true;
+    el.style.left=(ox+dx)+'px'; el.style.top=(oy+dy)+'px';
+  });
+  el.addEventListener('pointerup',e=>{
+    el.releasePointerCapture(pid); pid=undefined;
+    if(!moved && c.type==='switch'){ c.on=!c.on; renderSwitch(c); evaluate(); }
+  });
+  // double-tap to delete
+  let last=0;
+  el.addEventListener('pointerup',()=>{ const t=Date.now(); if(t-last<320){ remove(c); } last=t; });
+}
+
+function remove(c){ c.el.remove(); comps.splice(comps.indexOf(c),1); evaluate(); }
+document.getElementById('clear').onclick=()=>{ comps.slice().forEach(remove); };
+
+function evaluate(){
+  const cells=comps.filter(c=>c.type==='cell').length;
+  const bulbs=comps.filter(c=>c.type==='bulb');
+  const switches=comps.filter(c=>c.type==='switch');
+  const openSwitch=switches.some(s=>!s.on);
+  const complete = cells>=1 && bulbs.length>=1 && !openSwitch;
+  bulbs.forEach(b=>{
+    const glass=b.el.querySelector('.glass');
+    if(glass){
+      glass.setAttribute('fill', complete?'#fde047':'rgba(255,255,255,.08)');
+      b.el.style.filter = complete? 'drop-shadow(0 0 14px #fde047) drop-shadow(0 0 6px #facc15)':'drop-shadow(0 3px 6px rgba(0,0,0,.5))';
+    }
+  });
+  if(cells<1) statusEl.textContent='Add a cell to power the circuit';
+  else if(bulbs.length<1) statusEl.textContent='Add a bulb';
+  else if(switches.length===0) statusEl.textContent='Bulb lit — add a switch to control it';
+  else if(openSwitch) statusEl.textContent='Switch is OPEN — the circuit is broken';
+  else statusEl.textContent='Switch CLOSED — circuit complete, bulb lit ✓';
+}
+
+// toolbar: add to centre of screen
+document.querySelectorAll('[data-add]').forEach(btn=>{
+  btn.onclick=()=>add(btn.dataset.add, innerWidth/2 + (Math.random()*60-30), innerHeight/2 + (Math.random()*60-30));
+});
+
+// camera
+const go=document.getElementById('go'), cam=document.getElementById('cam'), note=document.getElementById('camnote');
+go.onclick=async()=>{
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
+    cam.srcObject=stream; await cam.play();
+    document.getElementById('start').style.display='none';
+  }catch(err){
+    note.textContent='Camera blocked ('+err.name+'). You can still build — the circuit shows on a dark background.';
+    cam.style.background='#0b1020';
+    document.getElementById('start').style.display='none';
+  }
+};
+</script>
+</body>
+</html>
