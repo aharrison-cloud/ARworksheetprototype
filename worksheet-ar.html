@@ -66,7 +66,7 @@
     <a-entity light="type: ambient; intensity: 0.8"></a-entity>
     <a-entity light="type: directional; intensity: 0.55" position="0 0 1"></a-entity>
     <!-- #rig carries the user's move/rotate/scale; #circuit is rebuilt by JS -->
-    <a-entity id="rig" position="0.0008 0.2966 0.06">
+    <a-entity id="rig" position="-0.2051 -0.0314 0.05">
       <a-entity id="circuit"></a-entity>
     </a-entity>
   </a-entity>
@@ -94,8 +94,10 @@
   const hintEl = document.getElementById('hint');
 
   // ---- circuit geometry, measured from the printed loop ----
-  const BASE = { x: 0.0008, y: 0.2966, z: 0.06 };
-  const LW = 0.5611, LH = 0.2405, hw = LW/2, hh = LH/2;
+  const BASE = { x: -0.2051, y: -0.0314, z: 0.05 };
+  const LW = 0.312, LH = 0.2265, hw = LW/2, hh = LH/2;
+  const k = LW/0.56;            // scale 3D part sizes with the (smaller, landscape) loop
+  const WT = 0.016*k;           // wire thickness
   const WIRE = '#14b8a6';
   const S = { cells: 1, topo: 'series', closed: false, locked: false };
 
@@ -105,33 +107,33 @@
     lampB: ['Lamp', 'Lights up when current flows through it. In series the current is shared, so lamps are dimmer; in parallel each gets the full push.']
   };
 
-  const box = (x,y,w,h) => `<a-box position="${x} ${y} 0" width="${w}" height="${h}" depth="0.016" color="${WIRE}"></a-box>`;
-  const tap = (x,y,w,h,part) => `<a-box class="tap" data-part="${part}" position="${x} ${y} 0.02" width="${w}" height="${h}" depth="0.07" visible="true" material="opacity: 0; transparent: true"></a-box>`;
-  const lamp = (id,x,y) => `<a-sphere class="lamp" id="${id}" position="${x} ${y} 0" radius="0.05" color="#6b7280" material="emissive: #000000; emissiveIntensity: 0"></a-sphere>`
-                        + `<a-light id="${id}L" type="point" intensity="0" distance="0.6" color="#ffe27a" position="${x} ${y} 0.05"></a-light>`;
+  const box = (x,y,w,h) => `<a-box position="${x} ${y} 0" width="${w}" height="${h}" depth="${WT}" color="${WIRE}"></a-box>`;
+  const tap = (x,y,w,h,part) => `<a-box class="tap" data-part="${part}" position="${x} ${y} 0.02" width="${w}" height="${h}" depth="0.06" visible="true" material="opacity: 0; transparent: true"></a-box>`;
+  const lamp = (id,x,y) => `<a-sphere class="lamp" id="${id}" position="${x} ${y} 0" radius="${0.05*k}" color="#6b7280" material="emissive: #000000; emissiveIntensity: 0"></a-sphere>`
+                        + `<a-light id="${id}L" type="point" intensity="0" distance="${0.4*k+0.2}" color="#ffe27a" position="${x} ${y} 0.05"></a-light>`;
   function cells(x){
-    if (S.cells === 1) return `<a-cylinder position="${x} 0 0.006" radius="0.03" height="0.12" color="#c42f2f"></a-cylinder><a-cylinder position="${x} 0.072 0.006" radius="0.013" height="0.02" color="#e0b23a"></a-cylinder>`;
-    return `<a-cylinder position="${x} 0.05 0.006" radius="0.028" height="0.09" color="#c42f2f"></a-cylinder>`
-         + `<a-cylinder position="${x} -0.05 0.006" radius="0.028" height="0.09" color="#c42f2f"></a-cylinder>`
-         + `<a-cylinder position="${x} 0.108 0.006" radius="0.012" height="0.018" color="#e0b23a"></a-cylinder>`;
+    if (S.cells === 1) return `<a-cylinder position="${x} 0 0.006" radius="${0.03*k}" height="${0.12*k}" color="#c42f2f"></a-cylinder><a-cylinder position="${x} ${0.072*k} 0.006" radius="${0.013*k}" height="${0.02*k}" color="#e0b23a"></a-cylinder>`;
+    return `<a-cylinder position="${x} ${0.05*k} 0.006" radius="${0.028*k}" height="${0.09*k}" color="#c42f2f"></a-cylinder>`
+         + `<a-cylinder position="${x} ${-0.05*k} 0.006" radius="${0.028*k}" height="${0.09*k}" color="#c42f2f"></a-cylinder>`
+         + `<a-cylinder position="${x} ${0.108*k} 0.006" radius="${0.012*k}" height="${0.018*k}" color="#e0b23a"></a-cylinder>`;
   }
-  const sw = (cx,cy) => `<a-sphere position="${cx-0.03} ${cy} 0" radius="0.013" color="${WIRE}"></a-sphere>`
-                      + `<a-sphere position="${cx+0.03} ${cy} 0" radius="0.013" color="${WIRE}"></a-sphere>`
-                      + `<a-box id="arm" position="${cx-0.012} ${cy+0.012} 0" width="0.07" height="0.013" depth="0.013" color="#e5e7eb" rotation="0 0 20"></a-box>`
-                      + tap(cx,cy,0.16,0.07,'switch');
+  const sw = (cx,cy) => `<a-sphere position="${cx-0.03*k} ${cy} 0" radius="${0.013*k}" color="${WIRE}"></a-sphere>`
+                      + `<a-sphere position="${cx+0.03*k} ${cy} 0" radius="${0.013*k}" color="${WIRE}"></a-sphere>`
+                      + `<a-box id="arm" position="${cx-0.012*k} ${cy+0.012*k} 0" width="${0.07*k}" height="${0.013*k}" depth="${0.013*k}" color="#e5e7eb" rotation="0 0 20"></a-box>`
+                      + tap(cx,cy,0.1,0.06,'switch');
 
   function renderSeries(){
-    return box(0,hh,LW,0.016)+box(0,-hh,LW,0.016)+box(-hw,0,0.016,LH)+box(hw,0,0.016,LH)
+    return box(0,hh,LW,WT)+box(0,-hh,LW,WT)+box(-hw,0,WT,LH)+box(hw,0,WT,LH)
       + cells(-hw) + sw(0,hh)
       + lamp('lampA', hw, 0) + lamp('lampB', 0, -hh)
-      + tap(-hw,0,0.09,0.17,'cell') + tap(hw,0,0.12,0.12,'lampA') + tap(0,-hh,0.12,0.12,'lampB');
+      + tap(-hw,0,0.06,0.12,'cell') + tap(hw,0,0.09,0.09,'lampA') + tap(0,-hh,0.09,0.09,'lampB');
   }
   function renderParallel(){
     // left wire (cell), top & bottom rails, two parallel branches (middle + right) each with a lamp
-    return box(0,hh,LW,0.016)+box(0,-hh,LW,0.016)+box(-hw,0,0.016,LH)+box(0,0,0.016,LH)+box(hw,0,0.016,LH)
+    return box(0,hh,LW,WT)+box(0,-hh,LW,WT)+box(-hw,0,WT,LH)+box(0,0,WT,LH)+box(hw,0,WT,LH)
       + cells(-hw) + sw(-hw/2,hh)
       + lamp('lampA', hw, 0) + lamp('lampB', 0, 0)
-      + tap(-hw,0,0.09,0.17,'cell') + tap(hw,0,0.12,0.12,'lampA') + tap(0,0,0.12,0.12,'lampB');
+      + tap(-hw,0,0.06,0.12,'cell') + tap(hw,0,0.09,0.09,'lampA') + tap(0,0,0.09,0.09,'lampB');
   }
 
   function render(){
