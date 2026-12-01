@@ -262,7 +262,7 @@
       await sys.start();
       // make sure MindAR's camera video is actually playing and visible
       const vid = document.querySelector('a-scene video') || document.querySelector('body > video');
-      if (vid){ vid.muted = true; vid.setAttribute('playsinline',''); try { await vid.play(); } catch(_){} }
+      if (vid){ vid.muted = true; vid.setAttribute('playsinline',''); vid.play().catch(()=>{}); }  // non-blocking: never hang on Starting…
       document.getElementById('start').style.display = 'none';
       render();
       const el = scene.canvas || document;
