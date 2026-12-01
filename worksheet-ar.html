@@ -51,31 +51,31 @@
     <a-entity light="type: directional; intensity: 0.6" position="0 0 1"></a-entity>
 
     <!-- circuit group, registered onto the printed schematic (loop centre, width, height measured from the sheet) and raised off the page -->
-    <a-entity id="circuit" position="0.006 0.282 0.06">
+    <a-entity id="circuit" position="0.006 0.322 0.06">
       <!-- loop wires (teal) -->
-      <a-box class="wire" position="0 0.1461 0"   width="0.6018" height="0.018"  depth="0.018" color="#14b8a6"></a-box>
-      <a-box class="wire" position="0 -0.1461 0"  width="0.6018" height="0.018"  depth="0.018" color="#14b8a6"></a-box>
-      <a-box class="wire" position="-0.3009 0 0"  width="0.018"  height="0.2923" depth="0.018" color="#14b8a6"></a-box>
-      <a-box class="wire" position="0.3009 0 0"   width="0.018"  height="0.2923" depth="0.018" color="#14b8a6"></a-box>
+      <a-box class="wire" position="0 0.1294 0"   width="0.6040" height="0.018"  depth="0.018" color="#14b8a6"></a-box>
+      <a-box class="wire" position="0 -0.1294 0"  width="0.6040" height="0.018"  depth="0.018" color="#14b8a6"></a-box>
+      <a-box class="wire" position="-0.302 0 0"   width="0.018"  height="0.2589" depth="0.018" color="#14b8a6"></a-box>
+      <a-box class="wire" position="0.302 0 0"    width="0.018"  height="0.2589" depth="0.018" color="#14b8a6"></a-box>
 
       <!-- cell (left wire, mid height) -->
-      <a-cylinder position="-0.3009 0 0.006" radius="0.034" height="0.15" color="#c42f2f" metalness="0.1"></a-cylinder>
-      <a-cylinder position="-0.3009 0.092 0.006" radius="0.015" height="0.022" color="#e0b23a"></a-cylinder>
+      <a-cylinder position="-0.302 0 0.006" radius="0.034" height="0.14" color="#c42f2f" metalness="0.1"></a-cylinder>
+      <a-cylinder position="-0.302 0.085 0.006" radius="0.015" height="0.022" color="#e0b23a"></a-cylinder>
 
       <!-- switch (top edge centre) -->
-      <a-sphere class="node" position="-0.03 0.1461 0" radius="0.013" color="#0F766E"></a-sphere>
-      <a-sphere class="node" position="0.03 0.1461 0" radius="0.013" color="#0F766E"></a-sphere>
-      <a-box id="arm" position="-0.012 0.158 0" width="0.072" height="0.013" depth="0.013" color="#e5e7eb" rotation="0 0 20"></a-box>
+      <a-sphere class="node" position="-0.03 0.1294 0" radius="0.013" color="#0F766E"></a-sphere>
+      <a-sphere class="node" position="0.03 0.1294 0" radius="0.013" color="#0F766E"></a-sphere>
+      <a-box id="arm" position="-0.012 0.141 0" width="0.072" height="0.013" depth="0.013" color="#e5e7eb" rotation="0 0 20"></a-box>
 
       <!-- lamp A (right wire, mid height) -->
-      <a-sphere id="lampA" position="0.3009 0 0" radius="0.055" color="#6b7280" opacity="0.92"
+      <a-sphere id="lampA" position="0.302 0 0" radius="0.052" color="#6b7280" opacity="0.92"
                 material="emissive: #000000; emissiveIntensity: 0"></a-sphere>
-      <a-light id="lightA" type="point" intensity="0" distance="0.65" color="#ffe27a" position="0.3009 0 0.05"></a-light>
+      <a-light id="lightA" type="point" intensity="0" distance="0.65" color="#ffe27a" position="0.302 0 0.05"></a-light>
 
       <!-- lamp B (bottom wire, centre) -->
-      <a-sphere id="lampB" position="0 -0.1461 0" radius="0.055" color="#6b7280" opacity="0.92"
+      <a-sphere id="lampB" position="0 -0.1294 0" radius="0.052" color="#6b7280" opacity="0.92"
                 material="emissive: #000000; emissiveIntensity: 0"></a-sphere>
-      <a-light id="lightB" type="point" intensity="0" distance="0.65" color="#ffe27a" position="0 -0.1461 0.05"></a-light>
+      <a-light id="lightB" type="point" intensity="0" distance="0.65" color="#ffe27a" position="0 -0.1294 0.05"></a-light>
     </a-entity>
   </a-entity>
 </a-scene>
@@ -115,7 +115,7 @@
     lightA.setAttribute('intensity', lit ? 1.1 : 0);
     lightB.setAttribute('intensity', lit ? 1.1 : 0);
     arm.setAttribute('rotation', `0 0 ${closed ? 0 : 20}`);
-    arm.setAttribute('position', `${closed ? 0 : -0.012} 0.158 0`);
+    arm.setAttribute('position', `${closed ? 0 : -0.012} 0.141 0`);
   }
 
   sw.addEventListener('click', () => {
