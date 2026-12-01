@@ -51,31 +51,31 @@
     <a-entity light="type: directional; intensity: 0.6" position="0 0 1"></a-entity>
 
     <!-- circuit group, registered onto the printed schematic (loop centre, width, height measured from the sheet) and raised off the page -->
-    <a-entity id="circuit" position="0.006 0.375 0.06">
+    <a-entity id="circuit" position="0.006 0.282 0.06">
       <!-- loop wires (teal) -->
-      <a-box class="wire" position="0 0.1065 0"   width="0.6387" height="0.016"  depth="0.016" color="#14b8a6"></a-box>
-      <a-box class="wire" position="0 -0.1065 0"  width="0.6387" height="0.016"  depth="0.016" color="#14b8a6"></a-box>
-      <a-box class="wire" position="-0.3194 0 0"  width="0.016"  height="0.2129" depth="0.016" color="#14b8a6"></a-box>
-      <a-box class="wire" position="0.3194 0 0"   width="0.016"  height="0.2129" depth="0.016" color="#14b8a6"></a-box>
+      <a-box class="wire" position="0 0.1461 0"   width="0.6018" height="0.018"  depth="0.018" color="#14b8a6"></a-box>
+      <a-box class="wire" position="0 -0.1461 0"  width="0.6018" height="0.018"  depth="0.018" color="#14b8a6"></a-box>
+      <a-box class="wire" position="-0.3009 0 0"  width="0.018"  height="0.2923" depth="0.018" color="#14b8a6"></a-box>
+      <a-box class="wire" position="0.3009 0 0"   width="0.018"  height="0.2923" depth="0.018" color="#14b8a6"></a-box>
 
-      <!-- cell (on the left wire) -->
-      <a-cylinder position="-0.3194 0 0.005" radius="0.03" height="0.13" color="#c42f2f" metalness="0.1"></a-cylinder>
-      <a-cylinder position="-0.3194 0.08 0.005" radius="0.014" height="0.02" color="#e0b23a"></a-cylinder>
+      <!-- cell (left wire, mid height) -->
+      <a-cylinder position="-0.3009 0 0.006" radius="0.034" height="0.15" color="#c42f2f" metalness="0.1"></a-cylinder>
+      <a-cylinder position="-0.3009 0.092 0.006" radius="0.015" height="0.022" color="#e0b23a"></a-cylinder>
 
-      <!-- switch (top, left of centre to match the print) -->
-      <a-sphere class="node" position="-0.078 0.1065 0" radius="0.012" color="#0F766E"></a-sphere>
-      <a-sphere class="node" position="-0.018 0.1065 0" radius="0.012" color="#0F766E"></a-sphere>
-      <a-box id="arm" position="-0.062 0.118 0" width="0.075" height="0.012" depth="0.012" color="#e5e7eb" rotation="0 0 20"></a-box>
+      <!-- switch (top edge centre) -->
+      <a-sphere class="node" position="-0.03 0.1461 0" radius="0.013" color="#0F766E"></a-sphere>
+      <a-sphere class="node" position="0.03 0.1461 0" radius="0.013" color="#0F766E"></a-sphere>
+      <a-box id="arm" position="-0.012 0.158 0" width="0.072" height="0.013" depth="0.013" color="#e5e7eb" rotation="0 0 20"></a-box>
 
       <!-- lamp A (right wire, mid height) -->
-      <a-sphere id="lampA" position="0.3194 0.02 0" radius="0.05" color="#6b7280" opacity="0.92"
+      <a-sphere id="lampA" position="0.3009 0 0" radius="0.055" color="#6b7280" opacity="0.92"
                 material="emissive: #000000; emissiveIntensity: 0"></a-sphere>
-      <a-light id="lightA" type="point" intensity="0" distance="0.6" color="#ffe27a" position="0.3194 0.02 0.04"></a-light>
+      <a-light id="lightA" type="point" intensity="0" distance="0.65" color="#ffe27a" position="0.3009 0 0.05"></a-light>
 
       <!-- lamp B (bottom wire, centre) -->
-      <a-sphere id="lampB" position="0 -0.1065 0" radius="0.05" color="#6b7280" opacity="0.92"
+      <a-sphere id="lampB" position="0 -0.1461 0" radius="0.055" color="#6b7280" opacity="0.92"
                 material="emissive: #000000; emissiveIntensity: 0"></a-sphere>
-      <a-light id="lightB" type="point" intensity="0" distance="0.6" color="#ffe27a" position="0 -0.1065 0.04"></a-light>
+      <a-light id="lightB" type="point" intensity="0" distance="0.65" color="#ffe27a" position="0 -0.1461 0.05"></a-light>
     </a-entity>
   </a-entity>
 </a-scene>
@@ -90,7 +90,7 @@
   <h1>AR Circuit — ELEC-001</h1>
   <p>Point your tablet at the printed worksheet. The 3D circuit will lock onto the page. Tap the button to open and close the switch.</p>
   <button class="cta" id="go">Start camera</button>
-  <p id="note" style="font-size:11px;opacity:.6"></p>
+  <p id="note" style="font-size:13px;line-height:1.5;color:#ffd21a;max-width:320px;min-height:20px"></p>
 </div>
 
 <script>
@@ -115,7 +115,7 @@
     lightA.setAttribute('intensity', lit ? 1.1 : 0);
     lightB.setAttribute('intensity', lit ? 1.1 : 0);
     arm.setAttribute('rotation', `0 0 ${closed ? 0 : 20}`);
-    arm.setAttribute('position', `${closed ? -0.048 : -0.062} 0.118 0`);
+    arm.setAttribute('position', `${closed ? 0 : -0.012} 0.158 0`);
   }
 
   sw.addEventListener('click', () => {
@@ -134,16 +134,32 @@
     stxt.textContent = 'Searching for the worksheet…';
   });
 
-  document.getElementById('go').addEventListener('click', async () => {
-    const note = document.getElementById('note');
+  const go = document.getElementById('go'), note = document.getElementById('note');
+  go.addEventListener('click', async () => {
+    go.textContent = 'Starting…'; go.disabled = true; note.textContent = '';
     try {
-      // Ensure the A-Frame scene is ready, then start MindAR (user gesture → iOS camera allowed).
+      // iOS needs the camera request to happen INSIDE the tap. MindAR loads its target first and
+      // would miss the gesture, so claim the permission here, release it, then let MindAR open its own.
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        throw new Error('no-camera-api');
+      }
+      const probe = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
+      probe.getTracks().forEach(t => t.stop());
+
       if (!scene.hasLoaded) await new Promise(r => scene.addEventListener('loaded', r, { once: true }));
-      await scene.systems['mindar-image-system'].start();
+      const sys = scene.systems['mindar-image-system'];
+      if (!sys) throw new Error('ar-not-loaded');
+      await sys.start();                       // permission already granted, so no gesture needed now
       document.getElementById('start').style.display = 'none';
       applyCircuit();
     } catch (err) {
-      note.textContent = 'Could not start the camera (' + (err && err.name || err) + '). Check camera permission for this page.';
+      go.textContent = 'Start camera'; go.disabled = false;
+      const n = (err && err.name) || (err && err.message) || err;
+      note.textContent = (n === 'NotAllowedError')
+        ? 'Camera permission was blocked. In Safari: aA menu → Website Settings → Camera → Allow, then tap Start again.'
+        : (n === 'ar-not-loaded')
+        ? 'The AR library did not load — check the tablet is online, then reload the page.'
+        : 'Could not start the camera (' + n + '). Make sure no other app is using it, then tap Start again.';
     }
   });
 </script>
