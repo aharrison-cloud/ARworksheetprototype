@@ -38,7 +38,7 @@
 <div id="status"><span class="dot"></span><span id="stxt">Point at the worksheet…</span></div>
 
 <a-scene
-  mindar-image="imageTargetSrc: ./targets/elec001.mind; autoStart: false; uiLoading: no; uiScanning: no; uiError: no; filterMinCF: 0.0001; filterBeta: 0.01"
+  mindar-image="imageTargetSrc: ./targets/elec001.mind; autoStart: false; uiLoading: no; uiScanning: no; uiError: no; missTolerance: 15; warmupTolerance: 2"
   color-space="sRGB" renderer="colorManagement: true, physicallyCorrectLights: true"
   vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false">
 
@@ -143,8 +143,13 @@
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         throw new Error('no-camera-api');
       }
-      const probe = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
-      probe.getTracks().forEach(t => t.stop());
+      // Only iOS needs the permission claimed inside the tap gesture. On Android that double-open
+      // (probe → release → MindAR reopens) can hand MindAR a black feed, so there we let it open the camera itself.
+      const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      if (isIOS) {
+        const probe = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
+        probe.getTracks().forEach(t => t.stop());
+      }
 
       if (!scene.hasLoaded) await new Promise(r => scene.addEventListener('loaded', r, { once: true }));
       const sys = scene.systems['mindar-image-system'];
