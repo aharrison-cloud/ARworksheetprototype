@@ -4,95 +4,83 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>MIE AR — ELEC-001 (worksheet tracking)</title>
-<!-- A-Frame + MindAR image tracking (works in iOS Safari and Android Chrome). CDN loads on the device, not here. -->
 <script src="https://cdn.jsdelivr.net/npm/aframe@1.4.2/dist/aframe.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
 <style>
-  :root{--ink:#0F1F35;--accent:#2a7de1;--red:#ff3b30;--green:#22c55e;--amber:#f59e0b}
-  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  :root{--ink:#0F1F35;--teal:#0F766E;--amber:#B45309;--red:#ff3b30;--green:#22c55e;--qa:#10B981;--qb:#3B82F6;--qc:#7C3AED}
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
   html,body{height:100%;overflow:hidden;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;background:#000;color:#fff}
-  /* fill the screen with the (transparent) AR scene; MindAR's camera video sits behind it */
+  /* fill the screen with the transparent AR scene; MindAR's camera video sits behind it */
   a-scene{position:fixed;top:0;left:0;width:100vw;height:100vh}
   a-scene .a-canvas{background:transparent!important}
   a-scene video, body>video{position:fixed!important;top:0;left:0;width:100vw!important;height:100vh!important;object-fit:cover;z-index:-1}
+
+  /* status pill */
+  #status{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:30;background:rgba(0,0,0,.72);
+    padding:8px 16px;border-radius:22px;font-size:13px;border:1px solid rgba(255,255,255,.22);white-space:nowrap;display:flex;align-items:center;gap:8px;max-width:94vw}
+  #status .dot{width:9px;height:9px;border-radius:50%;background:var(--amber);box-shadow:0 0 8px var(--amber);flex:0 0 auto}
+  #status.lock .dot{background:var(--green);box-shadow:0 0 8px var(--green)}
+  #stxt{overflow:hidden;text-overflow:ellipsis}
+
+  /* part label popup */
+  #label{position:fixed;top:56px;left:50%;transform:translateX(-50%);z-index:30;background:rgba(15,31,53,.94);
+    border:1px solid rgba(255,255,255,.25);border-radius:12px;padding:10px 14px;max-width:88vw;font-size:13px;line-height:1.4;display:none}
+  #label b{color:#5fd0c4}
+  #label .x{position:absolute;top:4px;right:9px;font-size:16px;opacity:.7}
+
+  /* bottom toolbar */
+  #tools{position:fixed;bottom:0;left:0;right:0;z-index:30;display:flex;gap:7px;justify-content:center;flex-wrap:wrap;
+    padding:12px 10px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(0,0,0,.6) 32%)}
+  .tbtn{background:rgba(255,255,255,.95);color:var(--ink);border:none;border-radius:13px;padding:10px 13px;font-size:12.5px;
+    font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:62px;line-height:1.15}
+  .tbtn small{font-weight:600;font-size:10px;opacity:.65}
+  .tbtn.sw.closed{background:var(--green);color:#fff}
+  .tbtn.reset{background:rgba(255,255,255,.3);color:#fff}
+  .hint{position:fixed;bottom:86px;left:50%;transform:translateX(-50%);z-index:25;font-size:11px;opacity:.82;
+    background:rgba(0,0,0,.5);padding:4px 12px;border-radius:12px;white-space:nowrap}
 
   /* start screen */
   #start{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;
     gap:16px;background:radial-gradient(circle at 50% 35%,#1b2a4a,#0b1020);text-align:center;padding:26px}
   .hex{width:52px;height:52px;background:#fff;color:var(--ink);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;clip-path:polygon(25% 5%,75% 5%,100% 50%,75% 95%,25% 95%,0 50%)}
   #start h1{font-size:21px;font-weight:800}#start p{font-size:13px;opacity:.78;max-width:330px;line-height:1.55}
-  .cta{background:var(--accent);color:#fff;border:none;padding:15px 34px;border-radius:40px;font-size:17px;font-weight:800;box-shadow:0 8px 20px rgba(0,0,0,.45)}
-
-  /* status pill */
-  #status{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:30;background:rgba(0,0,0,.72);
-    padding:8px 18px;border-radius:22px;font-size:13px;border:1px solid rgba(255,255,255,.22);white-space:nowrap;display:flex;align-items:center;gap:8px}
-  #status .dot{width:9px;height:9px;border-radius:50%;background:var(--amber);box-shadow:0 0 8px var(--amber)}
-  #status.lock .dot{background:var(--green);box-shadow:0 0 8px var(--green)}
-
-  /* bottom controls */
-  #bar{position:fixed;bottom:0;left:0;right:0;z-index:30;display:flex;flex-direction:column;align-items:center;gap:8px;
-    padding:14px 14px calc(16px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(0,0,0,.6) 35%)}
-  #sw{border:none;border-radius:40px;padding:15px 30px;font-size:16px;font-weight:800;color:#fff;background:var(--red);min-width:240px;box-shadow:0 6px 16px rgba(0,0,0,.4)}
-  #sw.closed{background:var(--green)}
-  .hint{font-size:11px;opacity:.75;background:rgba(0,0,0,.45);padding:4px 12px;border-radius:12px}
+  .cta{background:#2a7de1;color:#fff;border:none;padding:15px 34px;border-radius:40px;font-size:17px;font-weight:800;box-shadow:0 8px 20px rgba(0,0,0,.45)}
 </style>
 </head>
 <body>
 
 <div id="status"><span class="dot"></span><span id="stxt">Point at the worksheet…</span></div>
+<div id="label"><span class="x" id="labelX">×</span><span id="labelTxt"></span></div>
+<div class="hint" id="hint">Locked. Tap the switch · drag/pinch to adjust</div>
 
 <a-scene
   mindar-image="imageTargetSrc: ./targets/elec001.mind; autoStart: false; uiLoading: no; uiScanning: no; uiError: no; missTolerance: 15; warmupTolerance: 2; filterMinCF: 0.0002"
   embedded color-space="sRGB" renderer="alpha: true; colorManagement: true; physicallyCorrectLights: true"
   vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false">
 
-  <a-assets></a-assets>
   <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
 
   <a-entity id="anchor" mindar-image-target="targetIndex: 0">
-    <!-- lights -->
-    <a-entity light="type: ambient; intensity: 0.75"></a-entity>
-    <a-entity light="type: directional; intensity: 0.6" position="0 0 1"></a-entity>
-
-    <!-- circuit group, registered onto the printed schematic (loop centre, width, height measured from the sheet) and raised off the page -->
-    <a-entity id="circuit" position="0.0008 0.2966 0.06">
-      <!-- loop wires (teal) -->
-      <a-box class="wire" position="0 0.1202 0"   width="0.5611" height="0.018"  depth="0.018" color="#14b8a6"></a-box>
-      <a-box class="wire" position="0 -0.1202 0"  width="0.5611" height="0.018"  depth="0.018" color="#14b8a6"></a-box>
-      <a-box class="wire" position="-0.2806 0 0"  width="0.018"  height="0.2405" depth="0.018" color="#14b8a6"></a-box>
-      <a-box class="wire" position="0.2806 0 0"   width="0.018"  height="0.2405" depth="0.018" color="#14b8a6"></a-box>
-
-      <!-- cell (left wire, mid height) -->
-      <a-cylinder position="-0.2806 0 0.006" radius="0.032" height="0.13" color="#c42f2f" metalness="0.1"></a-cylinder>
-      <a-cylinder position="-0.2806 0.079 0.006" radius="0.014" height="0.02" color="#e0b23a"></a-cylinder>
-
-      <!-- switch (top edge centre) -->
-      <a-sphere class="node" position="-0.03 0.1202 0" radius="0.013" color="#0F766E"></a-sphere>
-      <a-sphere class="node" position="0.03 0.1202 0" radius="0.013" color="#0F766E"></a-sphere>
-      <a-box id="arm" position="-0.012 0.132 0" width="0.07" height="0.013" depth="0.013" color="#e5e7eb" rotation="0 0 20"></a-box>
-
-      <!-- lamp A (right wire, mid height) -->
-      <a-sphere id="lampA" position="0.2806 0 0" radius="0.05" color="#6b7280" opacity="0.92"
-                material="emissive: #000000; emissiveIntensity: 0"></a-sphere>
-      <a-light id="lightA" type="point" intensity="0" distance="0.6" color="#ffe27a" position="0.2806 0 0.05"></a-light>
-
-      <!-- lamp B (bottom wire, centre) -->
-      <a-sphere id="lampB" position="0 -0.1202 0" radius="0.05" color="#6b7280" opacity="0.92"
-                material="emissive: #000000; emissiveIntensity: 0"></a-sphere>
-      <a-light id="lightB" type="point" intensity="0" distance="0.6" color="#ffe27a" position="0 -0.1202 0.05"></a-light>
+    <a-entity light="type: ambient; intensity: 0.8"></a-entity>
+    <a-entity light="type: directional; intensity: 0.55" position="0 0 1"></a-entity>
+    <!-- #rig carries the user's move/rotate/scale; #circuit is rebuilt by JS -->
+    <a-entity id="rig" position="0.0008 0.2966 0.06">
+      <a-entity id="circuit"></a-entity>
     </a-entity>
   </a-entity>
 </a-scene>
 
-<div id="bar">
-  <button id="sw">Switch is OPEN — tap to close</button>
-  <div class="hint">The lamps light only when the loop is complete.</div>
+<div id="tools">
+  <button class="tbtn sw" id="btnSwitch">Switch<small id="swLbl">open</small></button>
+  <button class="tbtn" id="btnCells">Cells<small id="cellLbl">1</small></button>
+  <button class="tbtn" id="btnTopo">Wiring<small id="topoLbl">series</small></button>
+  <button class="tbtn reset" id="btnReset">Reset<small>view</small></button>
 </div>
 
 <div id="start">
   <div class="hex">MIE</div>
   <h1>AR Circuit — ELEC-001</h1>
-  <p>Point your tablet at the printed worksheet. The 3D circuit will lock onto the page. Tap the button to open and close the switch.</p>
+  <p>Point your phone at the printed worksheet. The circuit locks onto the page. Tap the switch, drag or pinch to adjust it, and tap a part to learn what it does.</p>
   <button class="cta" id="go">Start camera</button>
   <p id="note" style="font-size:13px;line-height:1.5;color:#ffd21a;max-width:320px;min-height:20px"></p>
 </div>
@@ -100,75 +88,190 @@
 <script>
   const scene = document.querySelector('a-scene');
   const statusEl = document.getElementById('status'), stxt = document.getElementById('stxt');
-  const anchor = document.getElementById('anchor');
-  const sw = document.getElementById('sw'), arm = document.getElementById('arm');
-  const lampA = document.getElementById('lampA'), lampB = document.getElementById('lampB');
-  const lightA = document.getElementById('lightA'), lightB = document.getElementById('lightB');
+  const anchor = document.getElementById('anchor'), rig = document.getElementById('rig'), circuit = document.getElementById('circuit');
+  const hintEl = document.getElementById('hint');
 
-  let closed = false;   // switch state
-  let visible = false;  // target currently tracked
+  // ---- circuit geometry, measured from the printed loop ----
+  const BASE = { x: 0.0008, y: 0.2966, z: 0.06 };
+  const LW = 0.5611, LH = 0.2405, hw = LW/2, hh = LH/2;
+  const WIRE = '#14b8a6';
+  const S = { cells: 1, topo: 'series', closed: false, locked: false };
 
-  function applyCircuit(){
-    const lit = closed;                       // series loop complete only when switch closed
-    const emis = lit ? '#ffd21a' : '#000000';
-    const ei = lit ? 1 : 0;
-    [lampA, lampB].forEach(l => {
-      l.setAttribute('material', `emissive: ${emis}; emissiveIntensity: ${ei}`);
-      l.setAttribute('color', lit ? '#ffe680' : '#6b7280');
-    });
-    lightA.setAttribute('intensity', lit ? 1.1 : 0);
-    lightB.setAttribute('intensity', lit ? 1.1 : 0);
-    arm.setAttribute('rotation', `0 0 ${closed ? 0 : 20}`);
-    arm.setAttribute('position', `${closed ? 0 : -0.012} 0.132 0`);
+  const LABELS = {
+    cell:  ['Cell', 'The power source. It pushes the current around the circuit. Two cells push harder, so the lamps are brighter.'],
+    lampA: ['Lamp', 'Lights up when current flows through it. In series the current is shared, so lamps are dimmer; in parallel each gets the full push.'],
+    lampB: ['Lamp', 'Lights up when current flows through it. In series the current is shared, so lamps are dimmer; in parallel each gets the full push.']
+  };
+
+  const box = (x,y,w,h) => `<a-box position="${x} ${y} 0" width="${w}" height="${h}" depth="0.016" color="${WIRE}"></a-box>`;
+  const tap = (x,y,w,h,part) => `<a-box class="tap" data-part="${part}" position="${x} ${y} 0.02" width="${w}" height="${h}" depth="0.07" visible="true" material="opacity: 0; transparent: true"></a-box>`;
+  const lamp = (id,x,y) => `<a-sphere class="lamp" id="${id}" position="${x} ${y} 0" radius="0.05" color="#6b7280" material="emissive: #000000; emissiveIntensity: 0"></a-sphere>`
+                        + `<a-light id="${id}L" type="point" intensity="0" distance="0.6" color="#ffe27a" position="${x} ${y} 0.05"></a-light>`;
+  function cells(x){
+    if (S.cells === 1) return `<a-cylinder position="${x} 0 0.006" radius="0.03" height="0.12" color="#c42f2f"></a-cylinder><a-cylinder position="${x} 0.072 0.006" radius="0.013" height="0.02" color="#e0b23a"></a-cylinder>`;
+    return `<a-cylinder position="${x} 0.05 0.006" radius="0.028" height="0.09" color="#c42f2f"></a-cylinder>`
+         + `<a-cylinder position="${x} -0.05 0.006" radius="0.028" height="0.09" color="#c42f2f"></a-cylinder>`
+         + `<a-cylinder position="${x} 0.108 0.006" radius="0.012" height="0.018" color="#e0b23a"></a-cylinder>`;
+  }
+  const sw = (cx,cy) => `<a-sphere position="${cx-0.03} ${cy} 0" radius="0.013" color="${WIRE}"></a-sphere>`
+                      + `<a-sphere position="${cx+0.03} ${cy} 0" radius="0.013" color="${WIRE}"></a-sphere>`
+                      + `<a-box id="arm" position="${cx-0.012} ${cy+0.012} 0" width="0.07" height="0.013" depth="0.013" color="#e5e7eb" rotation="0 0 20"></a-box>`
+                      + tap(cx,cy,0.16,0.07,'switch');
+
+  function renderSeries(){
+    return box(0,hh,LW,0.016)+box(0,-hh,LW,0.016)+box(-hw,0,0.016,LH)+box(hw,0,0.016,LH)
+      + cells(-hw) + sw(0,hh)
+      + lamp('lampA', hw, 0) + lamp('lampB', 0, -hh)
+      + tap(-hw,0,0.09,0.17,'cell') + tap(hw,0,0.12,0.12,'lampA') + tap(0,-hh,0.12,0.12,'lampB');
+  }
+  function renderParallel(){
+    // left wire (cell), top & bottom rails, two parallel branches (middle + right) each with a lamp
+    return box(0,hh,LW,0.016)+box(0,-hh,LW,0.016)+box(-hw,0,0.016,LH)+box(0,0,0.016,LH)+box(hw,0,0.016,LH)
+      + cells(-hw) + sw(-hw/2,hh)
+      + lamp('lampA', hw, 0) + lamp('lampB', 0, 0)
+      + tap(-hw,0,0.09,0.17,'cell') + tap(hw,0,0.12,0.12,'lampA') + tap(0,0,0.12,0.12,'lampB');
   }
 
-  sw.addEventListener('click', () => {
-    closed = !closed;
-    sw.textContent = closed ? 'Switch is CLOSED — tap to open' : 'Switch is OPEN — tap to close';
-    sw.classList.toggle('closed', closed);
-    applyCircuit();
-  });
+  function render(){
+    circuit.innerHTML = (S.topo === 'series') ? renderSeries() : renderParallel();
+    setTimeout(applyState, 40);
+    updateButtons();
+  }
 
-  anchor.addEventListener('targetFound', () => {
-    visible = true; statusEl.classList.add('lock');
-    stxt.textContent = closed ? 'Locked ✓ — circuit complete' : 'Locked ✓ — switch is open';
-  });
-  anchor.addEventListener('targetLost', () => {
-    visible = false; statusEl.classList.remove('lock');
-    stxt.textContent = 'Searching for the worksheet…';
-  });
+  function applyState(){
+    const complete = S.closed;                        // the loop is complete when the switch is closed
+    const v = S.cells;                                // 1 or 2 cells
+    const perLamp = (S.topo === 'series') ? v/2 : v;  // series shares the push across both lamps
+    const ei = complete ? Math.min(perLamp, 2) : 0;
+    ['lampA','lampB'].forEach(id => {
+      const l = document.getElementById(id), ll = document.getElementById(id+'L');
+      if (l){ l.setAttribute('material', `emissive: ${complete?'#ffd21a':'#000000'}; emissiveIntensity: ${ei}`);
+              l.setAttribute('color', complete ? '#ffe680' : '#6b7280'); }
+      if (ll) ll.setAttribute('intensity', complete ? perLamp*1.1 : 0);
+    });
+    const arm = document.getElementById('arm');
+    if (arm){ arm.setAttribute('rotation', `0 0 ${S.closed?0:20}`); }
+    updateStatus();
+  }
 
+  function updateButtons(){
+    const sb = document.getElementById('btnSwitch');
+    sb.classList.toggle('closed', S.closed);
+    document.getElementById('swLbl').textContent = S.closed ? 'closed' : 'open';
+    document.getElementById('cellLbl').textContent = S.cells;
+    document.getElementById('topoLbl').textContent = S.topo;
+  }
+  function updateStatus(){
+    if (!S.locked){ stxt.textContent = 'Point at the worksheet…'; return; }
+    const bright = S.closed ? (S.topo==='parallel' || S.cells===2 ? 'bright' : 'lit') : 'off';
+    stxt.textContent = `Locked ✓ · ${S.topo} · ${S.cells} cell${S.cells>1?'s':''} · ${bright}`;
+  }
+
+  // ---- part labels ----
+  const labelBox = document.getElementById('label'), labelTxt = document.getElementById('labelTxt');
+  document.getElementById('labelX').onclick = () => labelBox.style.display = 'none';
+  function showLabel(part){
+    const L = LABELS[part]; if (!L) return;
+    labelTxt.innerHTML = `<b>${L[0]}</b> — ${L[1]}`;
+    labelBox.style.display = 'block';
+    clearTimeout(showLabel._t); showLabel._t = setTimeout(()=>labelBox.style.display='none', 6000);
+  }
+  function onPart(part){
+    if (part === 'switch'){ S.closed = !S.closed; applyState(); }
+    else showLabel(part);
+  }
+
+  // ---- buttons ----
+  document.getElementById('btnSwitch').onclick = () => { S.closed = !S.closed; applyState(); };
+  document.getElementById('btnCells').onclick  = () => { S.cells = S.cells===1?2:1; render(); };
+  document.getElementById('btnTopo').onclick   = () => { S.topo = S.topo==='series'?'parallel':'series'; render(); };
+  document.getElementById('btnReset').onclick  = () => {
+    rig.object3D.position.set(BASE.x, BASE.y, BASE.z);
+    rig.object3D.rotation.set(0,0,0);
+    rig.object3D.scale.set(1,1,1);
+  };
+
+  // ---- tap (1-finger) → raycast onto a part ; drag (1-finger) → move ; pinch/twist (2-finger) → scale/rotate ----
+  const ray = new THREE.Raycaster();
+  function tapAt(cx, cy){
+    const cam = scene.camera; if (!cam) return;
+    const v = new THREE.Vector2((cx/innerWidth)*2-1, -(cy/innerHeight)*2+1);
+    ray.setFromCamera(v, cam);
+    const meshes = [];
+    circuit.querySelectorAll('.tap').forEach(e => e.object3D && e.object3D.traverse(m => { if (m.isMesh) meshes.push(m); }));
+    const hits = ray.intersectObjects(meshes, true);
+    if (!hits.length) return;
+    let o = hits[0].object, part = null;
+    while (o){ if (o.el && o.el.dataset && o.el.dataset.part){ part = o.el.dataset.part; break; } o = o.parent; }
+    if (part) onPart(part);
+  }
+
+  const PAN_K = 0.0016;
+  let g = null;  // gesture state
+  function dist(t){ return Math.hypot(t[0].clientX-t[1].clientX, t[0].clientY-t[1].clientY); }
+  function ang(t){ return Math.atan2(t[1].clientY-t[0].clientY, t[1].clientX-t[0].clientX); }
+
+  function onStart(e){
+    if (!S.locked) return;
+    const t = e.touches;
+    if (t.length === 1){
+      g = { mode:'maybe-tap', sx:t[0].clientX, sy:t[0].clientY, moved:0, t0:Date.now(),
+            px:rig.object3D.position.x, py:rig.object3D.position.y };
+    } else if (t.length === 2){
+      g = { mode:'two', d0:dist(t), a0:ang(t), s0:rig.object3D.scale.x, r0:rig.object3D.rotation.z };
+    }
+  }
+  function onMove(e){
+    if (!g) return;
+    const t = e.touches;
+    if (g.mode !== 'two' && t.length === 1){
+      const dx = t[0].clientX-g.sx, dy = t[0].clientY-g.sy;
+      g.moved = Math.max(g.moved, Math.abs(dx)+Math.abs(dy));
+      if (g.moved > 12){ g.mode = 'pan'; e.preventDefault();
+        rig.object3D.position.x = g.px + dx*PAN_K;
+        rig.object3D.position.y = g.py - dy*PAN_K; }
+    } else if (g.mode === 'two' && t.length === 2){
+      e.preventDefault();
+      rig.object3D.scale.setScalar(Math.max(0.3, Math.min(3, g.s0 * dist(t)/g.d0)));
+      rig.object3D.rotation.z = g.r0 + (ang(t)-g.a0);
+    }
+  }
+  function onEnd(e){
+    if (g && g.mode === 'maybe-tap' && (Date.now()-g.t0) < 350 && g.moved < 12){
+      tapAt(g.sx, g.sy);
+    }
+    if (e.touches.length === 0) g = null;
+  }
+
+  // ---- target found / lost ----
+  anchor.addEventListener('targetFound', () => { S.locked = true; statusEl.classList.add('lock'); hintEl.style.display='block'; updateStatus(); });
+  anchor.addEventListener('targetLost',  () => { S.locked = false; statusEl.classList.remove('lock'); hintEl.style.display='none'; updateStatus(); });
+
+  // ---- start ----
   const go = document.getElementById('go'), note = document.getElementById('note');
   go.addEventListener('click', async () => {
     go.textContent = 'Starting…'; go.disabled = true; note.textContent = '';
     try {
-      // iOS needs the camera request to happen INSIDE the tap. MindAR loads its target first and
-      // would miss the gesture, so claim the permission here, release it, then let MindAR open its own.
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        throw new Error('no-camera-api');
-      }
-      // Only iOS needs the permission claimed inside the tap gesture. On Android that double-open
-      // (probe → release → MindAR reopens) can hand MindAR a black feed, so there we let it open the camera itself.
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('no-camera-api');
       const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-      if (isIOS) {
-        const probe = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
-        probe.getTracks().forEach(t => t.stop());
-      }
-
-      if (!scene.hasLoaded) await new Promise(r => scene.addEventListener('loaded', r, { once: true }));
-      const sys = scene.systems['mindar-image-system'];
-      if (!sys) throw new Error('ar-not-loaded');
-      await sys.start();                       // permission already granted, so no gesture needed now
+      if (isIOS){ const pr = await navigator.mediaDevices.getUserMedia({ video:{ facingMode:{ ideal:'environment' } }, audio:false }); pr.getTracks().forEach(t=>t.stop()); }
+      if (!scene.hasLoaded) await new Promise(r => scene.addEventListener('loaded', r, { once:true }));
+      const sys = scene.systems['mindar-image-system']; if (!sys) throw new Error('ar-not-loaded');
+      await sys.start();
       document.getElementById('start').style.display = 'none';
-      applyCircuit();
-    } catch (err) {
+      render();
+      const el = scene.canvas || document;
+      el.addEventListener('touchstart', onStart, { passive:true });
+      el.addEventListener('touchmove',  onMove,  { passive:false });
+      el.addEventListener('touchend',   onEnd,   { passive:true });
+    } catch (err){
       go.textContent = 'Start camera'; go.disabled = false;
       const n = (err && err.name) || (err && err.message) || err;
       note.textContent = (n === 'NotAllowedError')
-        ? 'Camera permission was blocked. In Safari: aA menu → Website Settings → Camera → Allow, then tap Start again.'
+        ? 'Camera permission was blocked. Allow the camera for this page, then tap Start again.'
         : (n === 'ar-not-loaded')
-        ? 'The AR library did not load — check the tablet is online, then reload the page.'
-        : 'Could not start the camera (' + n + '). Make sure no other app is using it, then tap Start again.';
+        ? 'The AR library did not load — check the phone is online, then reload the page.'
+        : 'Could not start the camera (' + n + '). Close other apps using the camera, then tap Start again.';
     }
   });
 </script>
