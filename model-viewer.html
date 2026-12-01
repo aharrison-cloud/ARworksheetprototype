@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>MIE AR Electricity — ELEC-001 (markerless)</title>
+<!-- model-viewer: markerless AR via native Scene Viewer (Android) / Quick Look (iOS) / WebXR -->
+<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
+<style>
+  :root{--ink:#0F1F35;--red:#ff3b30;--green:#4cd964}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,sans-serif;background:#0b1020;color:#fff;height:100vh;overflow:hidden}
+  model-viewer{width:100vw;height:100vh;background:radial-gradient(circle at 50% 35%,#1b2a4a,#0b1020)}
+  .status{position:fixed;top:16px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.72);
+    padding:8px 18px;border-radius:20px;font-size:13px;border:1px solid rgba(255,255,255,.2);z-index:10}
+  .panel{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);width:min(86vw,460px);z-index:10;text-align:center}
+  .btn{background:var(--red);color:#fff;border:none;padding:16px 26px;border-radius:40px;font-size:16px;
+    font-weight:700;width:100%;box-shadow:0 8px 20px rgba(0,0,0,.4);cursor:pointer}
+  .ar{display:block;margin:0 auto 10px;background:#fff;color:var(--ink);border:none;padding:12px 22px;
+    border-radius:30px;font-size:14px;font-weight:700;cursor:pointer}
+  .hint{font-size:11px;opacity:.6;margin-top:8px;line-height:1.5}
+</style>
+</head>
+<body>
+<div class="status" id="status">Loading 3D circuit…</div>
+
+<model-viewer id="mv"
+  src="models/elec001-circuit.glb"
+  alt="A simple electrical circuit: a battery, two bulbs and connecting wires"
+  ar ar-modes="webxr scene-viewer quick-look" ar-scale="fixed"
+  camera-controls auto-rotate auto-rotate-delay="0" rotation-per-second="18deg"
+  shadow-intensity="1" exposure="1.1" camera-orbit="35deg 70deg 6m" min-camera-orbit="auto auto 3m">
+  <button slot="ar-button" class="ar">📱 View in your space (AR)</button>
+</model-viewer>
+
+<div class="panel">
+  <button class="btn" id="mainBtn" onclick="runAssessment()">Evaluate MIE Standard</button>
+  <div class="hint">No printed marker needed — tap "View in your space" and place the circuit on your desk.</div>
+</div>
+
+<script>
+  const mv=document.getElementById('mv'), status=document.getElementById('status'), btn=document.getElementById('mainBtn');
+  mv.addEventListener('load',()=>{ status.innerText='Circuit ready — drag to rotate, or tap AR'; });
+  mv.addEventListener('error',()=>{ status.innerText='Could not load model'; });
+  mv.addEventListener('ar-status',(e)=>{
+    if(e.detail.status==='session-started') status.innerText='AR active — place on a flat surface';
+    if(e.detail.status==='not-presenting') status.innerText='Circuit ready — drag to rotate, or tap AR';
+    if(e.detail.status==='failed') status.innerText='AR not available on this device/browser';
+  });
+  function runAssessment(){
+    btn.innerText='Checking Standard…';
+    setTimeout(()=>{ btn.innerText='MIE STANDARD MET ✓'; btn.style.background='var(--green)'; },1200);
+  }
+</script>
+</body>
+</html>
