@@ -11,10 +11,11 @@
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
   html{height:100%;background:#000}
   body{height:100%;overflow:hidden;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;background:transparent;color:#fff}
-  /* camera video (z1) behind the transparent AR canvas (z2); UI sits above both. !important beats MindAR's inline z-index:-2 */
-  a-scene{position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:2}
+  /* MindAR puts the camera video at z-index:-2 (behind the transparent AR canvas, which is what we want so the
+     3D circuit renders on top of the camera). Keep that; just make the canvas transparent and body see-through. */
+  a-scene{position:fixed;top:0;left:0;width:100vw;height:100vh}
   a-scene .a-canvas{background:transparent!important}
-  a-scene video, body>video{position:fixed!important;top:0;left:0;width:100vw!important;height:100vh!important;object-fit:cover;z-index:1!important}
+  a-scene video, body>video{position:fixed!important;top:0;left:0;width:100vw!important;height:100vh!important;object-fit:cover}
 
   /* status pill */
   #status{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:30;background:rgba(0,0,0,.72);
